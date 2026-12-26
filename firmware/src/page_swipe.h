@@ -54,7 +54,8 @@ static inline SwipeTuning page_swipe_tuning(int16_t width) {
 
 // Feed one touch reading. `*x`, `*y` and `*pressed` come in as the driver read
 // them and go out as LVGL should see them. With `swallow_taps` a tap is
-// reported but not replayed (pages where a tap must not reach the meters).
+// reported but not replayed, and a resting finger is never passed on (pages
+// where no touch may reach the meters below: it stays a tap until it lifts).
 static inline SwipeEvent page_swipe_feed(SwipeState* s, const SwipeTuning* t, int16_t* x, int16_t* y,
                                          bool* pressed, uint32_t now_ms, bool swallow_taps) {
     const bool down = *pressed;
@@ -90,7 +91,7 @@ static inline SwipeEvent page_swipe_feed(SwipeState* s, const SwipeTuning* t, in
             *pressed = false;
             return dx < 0 ? SWIPE_LEFT : SWIPE_RIGHT;
         }
-        if ((uint32_t)(now_ms - s->start_ms) >= t->hold_ms) {
+        if (!swallow_taps && (uint32_t)(now_ms - s->start_ms) >= t->hold_ms) {
             s->phase = SwipeState::PASSING;
             return SWIPE_NONE;   // pressed, at the finger's own position
         }

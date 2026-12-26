@@ -1,0 +1,4 @@
+# Provider pages (fork): a weekly-only Codex plan, which draws one card.
+{"name":"claude","hold_ms":1000,"s":0,"sr":-1,"w":48,"wr":1698,"st":"allowed","acct":"week","ok":true,"wf":11,"a":1,"n":1}
+{"name":"codex","hold_ms":1000,"pv":"codex","s":0,"sr":-1,"w":23,"wr":9100,"st":"allowed","acct":"week","ok":true,"rp":1}
+{"name":"antigravity","hold_ms":1000,"pv":"agy","s":8,"sr":268,"w":17,"wr":5400,"st":"allowed","acct":"pro","ok":true,"rp":1}

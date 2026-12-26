@@ -321,8 +321,15 @@ static void check_serial_cmd() {
             }
             else if (strncmp(cmd_buf, "page ", 5) == 0) {
                 // QA: `page <0-2>` shows a provider page (provider_pages.h).
-                const bool ok = provider_pages_show(atoi(cmd_buf + 5));
-                device_console().printf("{\"page\":%d,\"ok\":%s}\n", atoi(cmd_buf + 5), ok ? "true" : "false");
+                // `page log` / `page nolog`: print each gesture's points.
+                const char* arg = cmd_buf + 5;
+                if (strcmp(arg, "log") == 0 || strcmp(arg, "nolog") == 0) {
+                    provider_pages_log_touch(arg[0] == 'l');
+                    device_console().printf("{\"page_log\":%s}\n", arg[0] == 'l' ? "true" : "false");
+                } else {
+                    const bool ok = provider_pages_show(atoi(arg));
+                    device_console().printf("{\"page\":%d,\"ok\":%s}\n", atoi(arg), ok ? "true" : "false");
+                }
             }
             else if (strcmp(cmd_buf, "ota_allow") == 0) {
                 // QA: allow a firmware update waiting on the board, as a tap

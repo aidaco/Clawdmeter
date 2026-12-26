@@ -1320,6 +1320,8 @@ void ui_update_ble_status(ble_state_t state, const char* name, const char* mac) 
     update_view_state();
 }
 
+lv_obj_t* ui_battery_obj(void) { return battery_img; }   // fork: provider pages
+
 // The last battery reading, replayed by ui_relayout().
 static struct { int percent; bool charging, usb; bool set; } last_battery = { -1, false, false, false };
 

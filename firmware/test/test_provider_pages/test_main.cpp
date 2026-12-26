@@ -129,6 +129,22 @@ static void test_hold_passes_through(void) {
     TEST_ASSERT_EQUAL(SwipeState::IDLE, state.phase);
 }
 
+// On a provider page no touch may reach the meters below, however long it rests.
+static void test_resting_finger_is_swallowed_too(void) {
+    page_swipe_reset(&state);
+    TEST_ASSERT_FALSE(feed(300, 200, true, 0, true).pressed);
+    TEST_ASSERT_FALSE(feed(301, 200, true, TUNING.hold_ms + 500, true).pressed);
+    // Still a swipe if it then moves.
+    Out o = feed(300 - TUNING.min_distance, 201, true, TUNING.hold_ms + 600, true);
+    TEST_ASSERT_EQUAL(SWIPE_LEFT, o.event);
+    TEST_ASSERT_FALSE(feed(100, 201, false, TUNING.hold_ms + 700, true).pressed);
+    // And a tap if it lifts in place.
+    TEST_ASSERT_FALSE(feed(300, 200, true, 2000, true).pressed);
+    o = feed(300, 200, false, 3000, true);
+    TEST_ASSERT_EQUAL(SWIPE_TAP, o.event);
+    TEST_ASSERT_FALSE(o.pressed);
+}
+
 static void test_page_targets_stop_at_the_ends(void) {
     TEST_ASSERT_EQUAL(1, page_swipe_target(0, 3, SWIPE_LEFT));
     TEST_ASSERT_EQUAL(2, page_swipe_target(1, 3, SWIPE_LEFT));
@@ -155,6 +171,7 @@ int main(int, char**) {
     RUN_TEST(test_tap_is_replayed_at_its_start);
     RUN_TEST(test_swallowed_tap_never_reaches_lvgl);
     RUN_TEST(test_hold_passes_through);
+    RUN_TEST(test_resting_finger_is_swallowed_too);
     RUN_TEST(test_page_targets_stop_at_the_ends);
     RUN_TEST(test_travel_scales_with_the_panel);
     return UNITY_END();

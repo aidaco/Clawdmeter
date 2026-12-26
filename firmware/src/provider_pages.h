@@ -29,5 +29,7 @@ bool provider_pages_touch(uint16_t* x, uint16_t* y, bool pressed, uint32_t now_m
 
 // Go to a page (0 Claude, 1 Codex, 2 Antigravity). False when the board has
 // no pages or the number is out of range. The `page` serial command.
+// QA: print each gesture's start and end point on the console.
+void provider_pages_log_touch(bool on);
 bool provider_pages_show(int page);
 int  provider_pages_current(void);

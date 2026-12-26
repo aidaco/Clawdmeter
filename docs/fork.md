@@ -10,6 +10,16 @@ is upstream's screen, unchanged.
 | Codex | `codex` | the OpenAI mark, which turns now and then, and a typed prompt line |
 | Antigravity | `agy` | the Antigravity mark, which floats, and dots that drift up |
 
+A page slides in from the side the swipe came from. On the two new pages no
+touch reaches the Claude screen below: a tap makes the page's own mark react
+(the OpenAI mark turns, the Antigravity mark hops) and never raises Clawd's
+face. The header covers the whole top strip, so Clawd's walks stay out of
+sight there; only the battery or power icon is drawn in front of it. A
+weekly-only plan shows one card, where the Claude page puts its lone card.
+
+Every page shows the percentage of the limit that is used, as the Claude page
+does. A host converts a provider that reports "remaining".
+
 The host sends one payload per provider, each at least once a minute. Each
 keeps the usual fields (`s`, `sr`, `w`, `wr`, `acct`, `ok`). A page whose data
 is older than 90 seconds shows as stale. Hook activity and alerts belong to
@@ -37,7 +47,9 @@ Upstream files have these small hooks, each marked with "fork":
 - `data.h`: the `provider` field.
 - `payload.cpp`: sets `provider`; `codex` becomes "not Claude".
 - `main.cpp`: an include, the touch filter in `my_touch_cb`, init, relayout,
-  tick, the ingest check before `ui_update`, and the `page N` serial command.
+  tick, the ingest check before `ui_update`, and the `page` serial command
+  (`page 0` to `page 2` shows a page; `page log` prints each gesture).
+- `ui.cpp`: `ui_battery_obj()`, one line.
 - `docs/protocol.md`, `test_payload`: one row and one test.
 
 ## Keep the fork current
@@ -52,6 +64,7 @@ pio run -d firmware -e sim
 A conflict can only be in a hook listed above. Put the hook back next to the
 same upstream line. Then run the simulator scenario in the header of
 `firmware/sim/provider-pages.jsonl` and look at all three pages.
+`provider-pages-weekly.jsonl` has a weekly-only Codex plan.
 
 ## Regenerate the assets
 
