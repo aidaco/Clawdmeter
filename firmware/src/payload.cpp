@@ -1,4 +1,5 @@
 #include "payload.h"
+#include "provider_store.h"
 #include "button_action.h"
 #include "reset_time.h"
 #include <ArduinoJson.h>
@@ -71,7 +72,11 @@ bool payload_parse(const char* json, UsageData* out, const char** err) {
     }
     // Codex (a trial): the provider, then its reset credits, each -1 when
     // absent (unknown, never 0).
-    d.codex = strcmp(doc["pv"] | "", "codex") == 0;
+    d.provider = provider_from_pv(doc["pv"] | "");
+    // Fork: `codex` here means "not Claude's numbers", so every other
+    // provider stays out of Clawd's rate math and reset chime the way Codex
+    // does (signals.cpp, clawd_director.cpp). `provider` says which one it is.
+    d.codex = d.provider != PROVIDER_CLAUDE;
     if (d.codex) d.fable_pct = -1;   // Fable is Claude's: never a strip on the Codex screen
     copy_ascii(d.account, sizeof(d.account), doc["an"] | "");
     d.account_auto = d.account[0] && doc["al"].as<bool>();

@@ -25,6 +25,8 @@ struct UsageData {
     bool codex;              // `pv` "codex": an OpenAI Codex account (a trial). The
                              //   numbers are drawn on the Codex screen (white bars,
                              //   "Codex" pill) and never reach Clawd's rate math
+    uint8_t provider;        // `pv` as a Provider (provider_store.h): whose page the
+                             //   numbers belong to. Fork: provider pages
     char account[25];        // `an` the shown account's short name ("~/.codex"),
                              //   printable ASCII, at most 24; "" = absent (one
                              //   account, or an older app). A change tells the

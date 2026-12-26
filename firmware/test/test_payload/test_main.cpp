@@ -5,6 +5,7 @@
 #include <string.h>
 #include <stdio.h>
 #include "payload.h"
+#include "provider_store.h"
 #include "fable.h"
 #include "reset_time.h"
 
@@ -386,6 +387,25 @@ static void test_long_strings_truncate(void) {
     TEST_ASSERT_EQUAL_size_t(sizeof(d.status) - 1, strlen(d.status));
 }
 
+// Fork (provider pages): `pv` picks the page. Every provider but Claude sets
+// `codex`, which keeps its numbers out of Clawd's rate math.
+static void test_provider_field(void) {
+    UsageData d;
+    TEST_ASSERT_TRUE(payload_parse("{\"s\":10,\"ok\":true}", &d, nullptr));
+    TEST_ASSERT_EQUAL_INT(PROVIDER_CLAUDE, d.provider);
+    TEST_ASSERT_FALSE(d.codex);
+    TEST_ASSERT_TRUE(payload_parse("{\"s\":10,\"pv\":\"codex\",\"ok\":true}", &d, nullptr));
+    TEST_ASSERT_EQUAL_INT(PROVIDER_CODEX, d.provider);
+    TEST_ASSERT_TRUE(d.codex);
+    TEST_ASSERT_TRUE(payload_parse("{\"s\":10,\"pv\":\"agy\",\"ok\":true}", &d, nullptr));
+    TEST_ASSERT_EQUAL_INT(PROVIDER_ANTIGRAVITY, d.provider);
+    TEST_ASSERT_TRUE(d.codex);
+    // An unknown provider is read as Claude, as stock firmware reads it.
+    TEST_ASSERT_TRUE(payload_parse("{\"s\":10,\"pv\":\"other\",\"ok\":true}", &d, nullptr));
+    TEST_ASSERT_EQUAL_INT(PROVIDER_CLAUDE, d.provider);
+    TEST_ASSERT_FALSE(d.codex);
+}
+
 // Codex (a trial): `pv` names the provider, `rc` the reset credits held and
 // `rx` their expiry dates. Absent is -1 (unknown), never 0; the count clamps
 // to 0..999.
@@ -432,6 +452,7 @@ static void test_codex_fields(void) {
 int main(void) {
     UNITY_BEGIN();
     RUN_TEST(test_codex_fields);
+    RUN_TEST(test_provider_field);
     RUN_TEST(test_rejects_malformed_json);
     RUN_TEST(test_empty_object_gives_legacy_defaults);
     RUN_TEST(test_legacy_fields);
