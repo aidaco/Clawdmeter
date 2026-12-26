@@ -37,16 +37,20 @@ void touch_hal_init(void) {
 }
 
 // display.cpp rotates LVGL's strips in software (rotate_strip), but the
-// CST9220 keeps reporting in the panel's unrotated frame. Map the point back
-// through the inverse of rotate_strip so hit-tests line up in every quadrant.
+// touch controller keeps reporting in one fixed frame. With the swap and
+// mirror above, that frame is the picture's own in quadrant 3 (measured on
+// hardware: there a swipe to the right raises x and a swipe up lowers y with
+// no mapping at all). For the other quadrants, go from that frame to the
+// panel's raster, (x,y) -> (y, N-x), then back through the inverse of
+// rotate_strip. Quadrants 0 to 2 follow from that; only 3 was measured.
 static void to_display_frame(uint16_t* x, uint16_t* y) {
     const uint16_t N = LCD_WIDTH - 1;   // square panel
     const uint16_t tx = *x > N ? N : *x, ty = *y > N ? N : *y;
     switch (rotation_transition_shown()) {
-    case 1: *x = ty;     *y = N - tx; break;   // drawn (x,y) -> (N-y, x)
-    case 2: *x = N - tx; *y = N - ty; break;   // drawn (x,y) -> (N-x, N-y)
-    case 3: *x = N - ty; *y = tx;     break;   // drawn (x,y) -> (y, N-x)
-    default: break;
+    case 0: *x = ty;     *y = N - tx; break;
+    case 1: *x = N - tx; *y = N - ty; break;
+    case 2: *x = N - ty; *y = tx;     break;
+    default: *x = tx;    *y = ty;     break;   // quadrant 3
     }
 }
 
