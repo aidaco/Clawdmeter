@@ -28,6 +28,7 @@
 #include "pair_hold.h"
 #include "ota.h"
 #include "ota_ui.h"
+#include "provider_pages.h"
 #include "display_geometry.h"
 
 #include "hal/board_caps.h"
@@ -112,6 +113,7 @@ static void my_touch_cb(lv_indev_t* indev, lv_indev_data_t* data) {
     }
 
     touch_down = pressed;
+    pressed = provider_pages_touch(&x, &y, pressed, millis());   // fork: swipes change the page
     if (pressed) {
         data->point.x = x;
         data->point.y = y;
@@ -317,6 +319,11 @@ static void check_serial_cmd() {
                 }
                 device_console().printf("{\"ota_ui\":%s}\n", ota_ui_visible() ? "true" : "false");
             }
+            else if (strncmp(cmd_buf, "page ", 5) == 0) {
+                // QA: `page <0-2>` shows a provider page (provider_pages.h).
+                const bool ok = provider_pages_show(atoi(cmd_buf + 5));
+                device_console().printf("{\"page\":%d,\"ok\":%s}\n", atoi(cmd_buf + 5), ok ? "true" : "false");
+            }
             else if (strcmp(cmd_buf, "ota_allow") == 0) {
                 // QA: allow a firmware update waiting on the board, as a tap
                 // or a button press does (USB access can flash it anyway).
@@ -341,6 +348,7 @@ static void relayout(void) {
     ui_relayout();          // meters, corner mascot, performer
     director_relayout();    // face, and every beat back to rest
     ota_ui_relayout();      // the update overlay, if built
+    provider_pages_relayout();
     ui_update_ble_status(ble_get_state(), ble_get_device_name(), ble_get_mac_address());
 }
 
@@ -426,6 +434,7 @@ void setup() {
     ui_update_ble_status(ble_get_state(), ble_get_device_name(), ble_get_mac_address());
     ui_update_battery(power_hal_battery_pct(), power_hal_is_charging(), power_hal_is_vbus_in());
     director_init();    // rooms + beats; boots on the meters (home)
+    provider_pages_init();
     clawd_prefs_init();  // the saved device settings, before the app says otherwise
     display_geometry_attach(disp, relayout);   // from here a turn resizes live
 
@@ -602,6 +611,7 @@ void loop() {
     performer_tick();
     mascot_tick();
     director_tick();
+    provider_pages_tick();
     if (director_take_dismissed()) ble_send_dismiss();
     // Rotation transition (blank + ramp) would fight the idle fade — skip
     // ticks while the panel is dark. A rotation that happens during sleep
@@ -755,7 +765,7 @@ void loop() {
             if (usage.btn_pwr >= 0)       button_action_set(BTN_SLOT_PWR, usage.btn_pwr);
             if (usage.has_theme) theme_set(usage.theme);
             if (usage.has_fable_color) fable_color_set(usage.fable_color);
-            ui_update(&usage);
+            if (!provider_pages_ingest(&usage)) ui_update(&usage);
             // A prompt (or you're back after a gap): you're at the computer,
             // so a dimmed or dark panel wakes before Clawd notices you. A
             // Stop or tool activity doesn't: Claude working alone isn't you.

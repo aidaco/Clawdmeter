@@ -1,0 +1,9 @@
+# Provider pages (fork): one payload per provider, repeated, as the host sends
+# them. Swipe with the mouse, or script it:
+#   SDL_VIDEODRIVER=dummy SIM_SCENARIO=sim/provider-pages.jsonl \
+#   SIM_CMDS="4000:page 1;9000:page 2;14000:page 0" \
+#   SIM_SHOTS="3000:/tmp/claude.bmp,8000:/tmp/codex.bmp,13000:/tmp/antigravity.bmp" \
+#   .pio/build/sim/program
+{"name":"claude","hold_ms":1000,"s":0,"sr":-1,"w":48,"wr":1698,"st":"allowed","acct":"week","ok":true,"wf":11,"a":1,"n":1}
+{"name":"codex","hold_ms":1000,"pv":"codex","s":34,"sr":171,"w":61,"wr":5210,"st":"allowed","acct":"pro","ok":true,"rp":1}
+{"name":"antigravity","hold_ms":1000,"pv":"agy","s":8,"sr":268,"w":17,"wr":5400,"st":"allowed","acct":"pro","ok":true,"rp":1}
